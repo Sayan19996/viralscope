@@ -1,0 +1,5 @@
+# Copy to .dev.vars for `npm run dev` (never commit .dev.vars)
+GEMINI_API_KEY=your-key-from-aistudio.google.com
+SESSION_SECRET=change-me-to-32-plus-random-characters
+# TURNSTILE_SECRET=1x0000000000000000000000000000000AA   # Cloudflare's always-pass test secret
+# ACCESS_CODE=optional-private-beta-password

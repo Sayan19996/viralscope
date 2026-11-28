@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "viralscope",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "vars": {
+    // Free-tier Gemini models that understand video. Change here, no code changes needed.
+    "GEMINI_MODEL": "gemini-3.5-flash",
+    "FALLBACK_MODEL": "gemini-2.5-flash",
+    // Analyses allowed per visitor (hashed IP) per UTC day, and for the whole app per day.
+    // Keep the global cap below your Gemini project's requests-per-day quota (see AI Studio).
+    "DAILY_LIMIT_PER_IP": "5",
+    "DAILY_LIMIT_GLOBAL": "200",
+    // Public Turnstile site key. Leave empty to disable (also needs the TURNSTILE_SECRET secret).
+    "TURNSTILE_SITE_KEY": ""
+  },
+  // Secrets — set in the Cloudflare dashboard or with `npx wrangler secret put <NAME>`; never commit them:
+  //   GEMINI_API_KEY    required  https://aistudio.google.com/apikey
+  //   SESSION_SECRET    recommended (32+ random chars) — signs upload tickets and hashes IPs
+  //   TURNSTILE_SECRET  recommended for public launch
+  //   ACCESS_CODE       optional — private beta password
+
+  "durable_objects": {
+    "bindings": [{ "name": "QUOTA", "class_name": "QuotaCounter" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["QuotaCounter"] }],
+
+  // Short-window burst protection per visitor.
+  "ratelimits": [
+    { "name": "WRITE_LIMITER", "namespace_id": "41001", "simple": { "limit": 8, "period": 60 } },
+    { "name": "POLL_LIMITER", "namespace_id": "41002", "simple": { "limit": 60, "period": 60 } }
+  ],
+
+  "observability": { "enabled": true }
+}
