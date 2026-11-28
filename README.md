@@ -2,7 +2,7 @@
 
 ViralScope is a pre-publish AI audit for **short-form video**: Instagram Reels, YouTube Shorts, Facebook Reels and TikTok, up to 3 minutes long.
 
-The landing page opens with a Three.js particle-wave hero (10,000 points in one draw call), with reduced-motion support. Upload a clip and you get:
+The landing page opens with a Three.js animated hero (10,000 points in one draw call), with reduced-motion support. Upload a clip and you get:
 - a 0–100 potential score
 - 8 rubric scores, each with evidence and a fix
 - timestamped edits, ordered by impact
