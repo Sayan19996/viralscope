@@ -1,6 +1,8 @@
 // Unit tests: node --test test/
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { computeScore, normalizeReport, parseModelJson, sanitizeMeta, tierFor } from "../src/scoring.js";
 import { issueTicket, verifyTicket, safeEqual } from "../src/security.js";
 import { extractText } from "../src/gemini.js";
@@ -136,4 +138,15 @@ test("growth progress recalculates remaining daily pace and handles reached mile
   assert.equal(progress.views, 1200);
   plan.days[1].followers = "60";
   assert.equal(growthProgress(plan).reached, true);
+});
+
+test("particle hero inline module is allowed by the strict CSP hash", async () => {
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  const headers = await readFile(new URL("../public/_headers", import.meta.url), "utf8");
+  const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
+  assert.ok(match, "particle scene module exists");
+  const source = match[1].replace(/\r\n/g, "\n");
+  const hash = createHash("sha256").update(source, "utf8").digest("base64");
+  assert.ok(headers.includes(`'sha256-${hash}'`), "CSP permits only this inline module");
+  assert.match(headers, /script-src[^\n]*https:\/\/cdn\.jsdelivr\.net/);
 });

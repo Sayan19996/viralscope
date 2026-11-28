@@ -13,14 +13,26 @@
 <link rel="stylesheet" href="/app.css" />
 </head>
 <body>
+<canvas id="scene" aria-hidden="true"></canvas>
 <div class="wrap">
   <header>
     <div class="brand"><i aria-hidden="true"></i>ViralScope</div>
     <div class="tag">Reels · Shorts · TikTok · pre-publish audit</div>
   </header>
 
-  <h1>Find out what's holding your short video back, before you post it.</h1>
-  <p class="sub">Upload your Reel or Short. AI watches it frame by frame and rates the things short-form algorithms reward: the hook, watch time, shares and reasons to follow. You get the exact edits, with timestamps. The score rates the content, not your future view count; the history panel lets you check it against your real results.</p>
+  <section class="particle-hero" aria-labelledby="particle-title">
+    <div class="particle-copy">
+      <span class="hero-kicker">SHORT-FORM CONTENT STUDIO</span>
+      <h1 id="particle-title">Particle Wave</h1>
+      <p>10,000 points, one draw call</p>
+    </div>
+    <a class="hero-link" href="#auditor">Build a stronger next video <span aria-hidden="true">↓</span></a>
+  </section>
+
+  <section class="app-intro" id="auditor">
+    <h2>Find out what's holding your short video back, before you post it.</h2>
+    <p class="sub">Upload your Reel or Short. AI watches it frame by frame and rates the things short-form algorithms reward: the hook, watch time, shares and reasons to follow. You get the exact edits, with timestamps. The score rates the content, not your future view count; the history panel lets you check it against your real results.</p>
+  </section>
 
   <div class="grid">
     <div class="card">
@@ -108,6 +120,103 @@
 
   <footer>ViralScope · scores are AI opinions on content quality against known short-form ranking signals. Reach also depends on account history, timing and trends, which no tool can see in the file. · <a href="/privacy.html">Privacy & terms</a></footer>
 </div>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+const canvas = document.querySelector("#scene");
+
+if (canvas) {
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  } catch (error) {
+    console.error("Particle Wave could not initialize WebGL.", error);
+    canvas.hidden = true;
+  }
+
+  if (renderer) {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 9, 26);
+    camera.lookAt(0, 0, 0);
+
+    const gridSize = 100;
+    const spacing = 0.6;
+    const positions = new Float32Array(gridSize * gridSize * 3);
+    for (let ix = 0; ix < gridSize; ix++) {
+      for (let iz = 0; iz < gridSize; iz++) {
+        const index = (ix * gridSize + iz) * 3;
+        // Each vertex occupies three consecutive floats in x, y, z order.
+        positions[index] = (ix - (gridSize - 1) / 2) * spacing;
+        positions[index + 1] = 0;
+        positions[index + 2] = (iz - (gridSize - 1) / 2) * spacing;
+      }
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    const positionAttribute = new THREE.BufferAttribute(positions, 3);
+    geometry.setAttribute("position", positionAttribute);
+    const material = new THREE.PointsMaterial({
+      color: 0x8fa0ff,
+      size: 0.12,
+      transparent: true,
+      opacity: 0.9,
+      sizeAttenuation: true
+    });
+    const points = new THREE.Points(geometry, material);
+    scene.add(points);
+
+    const clock = new THREE.Clock();
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frameId = 0;
+
+    function renderAt(time) {
+      for (let ix = 0; ix < gridSize; ix++) {
+        for (let iz = 0; iz < gridSize; iz++) {
+          const index = (ix * gridSize + iz) * 3;
+          positions[index + 1] =
+            Math.sin(ix * 0.3 + time * 1.2) * 0.9 +
+            Math.sin(iz * 0.25 + time * 0.9) * 0.9;
+        }
+      }
+      // The CPU array changed, so mark the attribute for upload to the GPU.
+      positionAttribute.needsUpdate = true;
+      points.rotation.y = time * 0.02;
+      renderer.render(scene, camera);
+    }
+
+    function animate() {
+      frameId = requestAnimationFrame(animate);
+      renderAt(clock.getElapsedTime());
+    }
+
+    function updateMotion() {
+      if (frameId) cancelAnimationFrame(frameId);
+      frameId = 0;
+      if (reducedMotion.matches) {
+        renderAt(0);
+      } else {
+        clock.start();
+        animate();
+      }
+    }
+
+    function resize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      if (reducedMotion.matches) renderAt(0);
+    }
+
+    window.addEventListener("resize", resize);
+    reducedMotion.addEventListener("change", updateMotion);
+    updateMotion();
+  }
+}
+</script>
 <script type="module" src="/app.js"></script>
 </body>
 </html>
